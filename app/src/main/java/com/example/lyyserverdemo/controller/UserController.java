@@ -88,16 +88,12 @@ public class UserController extends BaseController{
      * @return
      */
     @PostMapping(path = "/getUserInfo")
-    public ReturnData getUserInfo(@RequestParam(name = "userName") String userName,@RequestParam(name = "password")String password){
-        List<LyyUser> lyyUsers = LitePal.where("userName=? and password=?", userName, password).find(LyyUser.class);
-        if (lyyUsers.size()<1){
-            return getFailData(517);
-        }else {
-            ReturnData returnData = new ReturnData();
-            returnData.setSuccess(true);
-            returnData.setData(lyyUsers.get(0));
-            return returnData;
-        }
+    public ReturnData getUserInfo(@RequestParam(name = "userName", required = false, defaultValue = "") String userName,
+                                  @RequestParam(name = "password", required = false, defaultValue = "")String password){
+        ReturnData returnData = new ReturnData();
+        returnData.setSuccess(true);
+        returnData.setData(getCurrUser(userName));
+        return returnData;
     }
 
     /**
@@ -112,7 +108,7 @@ public class UserController extends BaseController{
      * @return
      */
     @PostMapping(path = "/updateUserInfo")
-    public ReturnData updateUserInfo(@RequestParam(name = "userId") Integer userId,
+    public ReturnData updateUserInfo(@RequestParam(name = "userId", required = false) Integer userId,
                                      @RequestParam(name = "userName",required = false,defaultValue = "") String userName,
                                      @RequestParam(name = "trueName",required = false,defaultValue = "") String trueName,
                                      @RequestParam(name = "gender",required = false,defaultValue = "") String gender,
@@ -120,6 +116,9 @@ public class UserController extends BaseController{
                                      @RequestParam(name = "email",required = false,defaultValue = "") String email,
                                      @RequestParam(name = "address",required = false,defaultValue = "") String address){
 
+        if (userId == null) {
+            userId = getCurrUser("").getId();
+        }
         ContentValues contentValues=new ContentValues();
         if (!TextUtils.isEmpty(trueName)){
             contentValues.put("trueName",trueName);

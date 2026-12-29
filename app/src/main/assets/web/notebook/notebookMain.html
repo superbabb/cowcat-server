@@ -293,9 +293,9 @@
             },
             getNoteList() {
                 let _this = this
-                $.get("../getNoteList", { userName: localStorage.getItem('userName'), password: localStorage.getItem('password') }, function (res) {
+                $.get("../getNoteList", {}, function (res) {
                     console.log(res)
-                    let list = res.data.data
+                    let list = res.data.data || []
                     if (list.length == 0) {
                         _this.tipMsg = '您尚未添加有任何记事。'
                         _this.toastSrc = '../images/icons8_error_96px.png'

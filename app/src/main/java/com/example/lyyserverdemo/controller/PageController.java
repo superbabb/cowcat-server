@@ -12,6 +12,6 @@ import com.yanzhenjie.andserver.annotation.GetMapping;
 public class PageController{
     @GetMapping(path = "/")
     public String index(){
-        return "forward:/index.html";
+        return "forward:/main.html";
     }
 }

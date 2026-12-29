@@ -1,8 +1,11 @@
 package com.example.lyyserverdemo.controller;
 
+import android.text.TextUtils;
+
 import com.example.lyyserverdemo.domain.LyyUser;
 import com.example.lyyserverdemo.domain.ReturnData;
 import com.example.lyyserverdemo.utils.ErrCodeUtil;
+import com.example.lyyserverdemo.utils.GuestUser;
 
 import org.litepal.LitePal;
 
@@ -36,9 +39,12 @@ public class BaseController {
     }
 
     protected LyyUser getCurrUser(String userName){
+        if (TextUtils.isEmpty(userName)) {
+            return GuestUser.ensure();
+        }
         List<LyyUser> list = LitePal.where("userName=?", userName).find(LyyUser.class);
         if (list.size()==0){
-            return null;
+            return GuestUser.ensure();
         }else {
             return list.get(0);
         }

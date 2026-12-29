@@ -7,6 +7,7 @@ import android.os.Environment;
 import androidx.annotation.NonNull;
 
 import com.example.lyyserverdemo.utils.FileUtils;
+import com.example.lyyserverdemo.utils.GuestUser;
 import com.yanzhenjie.andserver.util.IOUtils;
 
 import org.litepal.LitePal;
@@ -27,6 +28,7 @@ public class LyyApplication extends Application {
         if (lyyApplication==null){
             lyyApplication=this;
             LitePal.initialize(this);
+            GuestUser.ensure();
             initRootPath(this);
         }
 

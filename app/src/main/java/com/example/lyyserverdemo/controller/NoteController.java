@@ -2,9 +2,9 @@ package com.example.lyyserverdemo.controller;
 
 import android.text.TextUtils;
 
-import com.example.lyyserverdemo.domain.LyyUser;
 import com.example.lyyserverdemo.domain.Note;
 import com.example.lyyserverdemo.domain.ReturnData;
+import com.example.lyyserverdemo.utils.GuestUser;
 import com.yanzhenjie.andserver.annotation.GetMapping;
 import com.yanzhenjie.andserver.annotation.PostMapping;
 import com.yanzhenjie.andserver.annotation.RequestParam;
@@ -31,7 +31,7 @@ public class NoteController extends BaseController{
         note.setTitle(title);
         note.setContent(content);
         note.setCreatedTime(new Date());
-        note.setUser(getCurrUser(userName));
+        note.setUser(getCurrUser(TextUtils.isEmpty(userName) ? GuestUser.USERNAME : userName));
         boolean flag = note.save();
         if (flag){
             return getSucessData();
@@ -41,14 +41,11 @@ public class NoteController extends BaseController{
     }
 
     @GetMapping(path = "/getNoteList")
-    public ReturnData getNoteList(@RequestParam(name = "userName") String userName,@RequestParam(name = "password") String password){
-        List<LyyUser> lyyUsers = LitePal.where("userName=? and password=?", userName, password).find(LyyUser.class);
+    public ReturnData getNoteList(@RequestParam(name = "userName", required = false, defaultValue = "") String userName,
+                                  @RequestParam(name = "password", required = false, defaultValue = "") String password){
         ReturnData returnData=new ReturnData();
-        if (lyyUsers.size()<1){
-            return getFailData(514);
-        }
-        Integer id = lyyUsers.get(0).getId();
-        List<Note> notes = LitePal.where("lyyuser_id=?", "" + id).order("createdTime desc").find(Note.class);//倒序排序
+        List<Note> notes = LitePal.order("createdTime desc").find(Note.class);
+        returnData.setSuccess(true);
         returnData.setData(notes);
         return returnData;
     }

@@ -41,7 +41,7 @@ public class FileController {
      */
     @Deprecated
     @PostMapping(path = "/uploadFile")
-    String uploadFile(HttpRequest request, HttpResponse response, @RequestParam(name = "fileName") MultipartFile file,@RequestParam(name = "userName") String userName) {
+    String uploadFile(HttpRequest request, HttpResponse response, @RequestParam(name = "fileName") MultipartFile file,@RequestParam(name = "userName", required = false, defaultValue = "") String userName) {
         try {
             File uploadFile = FileUtils.createUploadFile(file);
             LyyLogUtil.logD("用户上传的文件的保存路径："+uploadFile.getAbsolutePath());

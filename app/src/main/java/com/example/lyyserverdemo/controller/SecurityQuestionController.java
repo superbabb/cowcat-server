@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 public class SecurityQuestionController extends BaseController {
     @PostMapping(path = "/addSecurityQuestions")
-    public ReturnData addSecurityQuestions(@RequestParam(name = "userName") String userName,
+    public ReturnData addSecurityQuestions(@RequestParam(name = "userName", required = false, defaultValue = "") String userName,
                                            @RequestParam(name = "question1") String question1,
                                            @RequestParam(name = "question2") String question2,
                                            @RequestParam(name = "question3") String question3,
@@ -56,7 +56,7 @@ public class SecurityQuestionController extends BaseController {
     }
 
     @GetMapping(path = "/getSecurityQuestion")
-    public ReturnData getSecurityQuestion(@RequestParam(name = "userName") String userName) {
+    public ReturnData getSecurityQuestion(@RequestParam(name = "userName", required = false, defaultValue = "") String userName) {
         List<SecurityQuestion> securityQuestions = LitePal.where("lyyuser_id=?", getCurrUser(userName).getId() + "").find(SecurityQuestion.class);
         ReturnData returnData = new ReturnData();
         returnData.setData(securityQuestions);
@@ -66,7 +66,7 @@ public class SecurityQuestionController extends BaseController {
 
     @PostMapping(path = "/updateSecurityQuestion")
     public ReturnData updateSecurityQuestion(
-            @RequestParam(name = "userName") String userName,
+            @RequestParam(name = "userName", required = false, defaultValue = "") String userName,
             @RequestParam(name = "question1") String question1,
             @RequestParam(name = "question2") String question2,
             @RequestParam(name = "question3") String question3,

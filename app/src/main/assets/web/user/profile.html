@@ -346,6 +346,7 @@
     const vueApp = {
         data() {
             return {
+                userId: '',
                 userName: '',
                 trueName: '',
                 gender: '',
@@ -362,14 +363,17 @@
         },
         mounted() {
             let _this = this
-            $.post("../getUserInfo", { userName: localStorage.getItem('userName'), password: localStorage.getItem('password') }, function (res) {
+            $.post("../getUserInfo", {}, function (res) {
                 console.log(res)
+                _this.userId = res.data.data.id
                 _this.userName = res.data.data.userName
                 _this.trueName = res.data.data.trueName
                 _this.gender = res.data.data.gender
                 _this.age = res.data.data.age
                 _this.email = res.data.data.email
                 _this.address = res.data.data.address
+                localStorage.setItem('userId', res.data.data.id)
+                localStorage.setItem('userName', res.data.data.userName)
                 _this.maleIconVisibility = _this.gender == "男" ? 'visible' : 'hidden'
                 _this.feMaleIconVisibility = _this.gender == "女" ? 'visible' : 'hidden'
             })
@@ -385,7 +389,7 @@
                 } else {
                     let _this = this
                     let params = {
-                        userId: localStorage.getItem('userId'),
+                        userId: this.userId || localStorage.getItem('userId'),
                         userName: this.userName,
                         trueName: this.trueName,
                         gender: this.gender == '请选择' ? '' : this.gender,
