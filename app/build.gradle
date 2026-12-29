@@ -2,6 +2,27 @@ plugins {
     id 'com.android.application'
 }
 apply plugin: 'com.yanzhenjie.andserver'
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def releaseStoreFile = System.getenv("KEYSTORE_FILE") ?: keystoreProperties["storeFile"]
+def releaseStorePassword = System.getenv("KEY_STORE_PASSWORD") ?: keystoreProperties["storePassword"]
+def releaseKeyAlias = System.getenv("ALIAS") ?: keystoreProperties["keyAlias"]
+def releaseKeyPassword = System.getenv("KEY_PASSWORD") ?: keystoreProperties["keyPassword"]
+def hasReleaseSigning = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
+def resolvedVersionName = System.getenv("VERSION_NAME") ?: "1.0"
+def resolvedVersionCode = 1
+if (System.getenv("VERSION_CODE")) {
+    resolvedVersionCode = System.getenv("VERSION_CODE").toInteger()
+} else if (resolvedVersionName ==~ /v?\d{8}/) {
+    resolvedVersionCode = resolvedVersionName.replace("v", "").toInteger()
+}
+
 android {
     compileSdk 31
 
@@ -9,16 +30,30 @@ android {
         applicationId "com.example.lyyserverdemo"
         minSdk 21
         targetSdk 31
-        versionCode 1
-        versionName "1.0"
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
